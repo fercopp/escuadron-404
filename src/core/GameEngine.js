@@ -27,7 +27,14 @@ const QUALITY_PRESETS = {
 const MENU_MUSIC = { root: 50, tempo: 112, mode: 'major', melody: 'menu' };
 
 function nextFrame () {
-  return new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+  // Si la pestaña está en segundo plano no hay cuadros; el temporizador evita quedarse en la pantalla de carga.
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, 400);
+    window.requestAnimationFrame(() => {
+      window.clearTimeout(timer);
+      resolve();
+    });
+  });
 }
 
 export class GameEngine {
