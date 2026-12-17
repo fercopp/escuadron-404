@@ -23,6 +23,13 @@ const MOVE_KEYS = {
   ArrowRight: [1, 0]
 };
 
+function isTypingTarget (target) {
+  if (!target || !target.tagName) {
+    return false;
+  }
+  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable;
+}
+
 /**
  * Unifica teclado, ratón y controles táctiles en un único estado de acciones.
  */
@@ -78,6 +85,10 @@ export class InputManager {
   }
 
   handleKeyDown (event) {
+    // Al escribir en un campo de texto, las teclas son letras, no controles del juego.
+    if (isTypingTarget(event.target)) {
+      return;
+    }
     if (MOVE_KEYS[event.code]) {
       this.moveKeys.add(event.code);
       event.preventDefault();
@@ -95,6 +106,9 @@ export class InputManager {
   }
 
   handleKeyUp (event) {
+    if (isTypingTarget(event.target)) {
+      return;
+    }
     if (MOVE_KEYS[event.code]) {
       this.moveKeys.delete(event.code);
       return;
