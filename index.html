@@ -307,11 +307,39 @@
     <p id="fatal-text">No se pudo cargar el motor 3D. Revisa tu conexión a internet y vuelve a abrir el juego.</p>
   </div>
 </div>
+<script>
+  {
+    // Muestra en pantalla el primer error de carga para poder diagnosticarlo desde el celular.
+    window.__escuadronErrors = [];
+    const report = (message) => {
+      window.__escuadronErrors.push(message);
+      if (window.__escuadronReady) {
+        return;
+      }
+      const loadingText = document.getElementById('loading-text');
+      if (loadingText) {
+        loadingText.textContent = `Error: ${message}`;
+      }
+    };
+    window.addEventListener('error', (event) => {
+      const where = event.filename ? ` (${event.filename.split('/').slice(-2).join('/')}:${event.lineno})` : '';
+      report(`${event.message || 'error desconocido'}${where}`);
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      const reason = event.reason;
+      report(reason && reason.message ? reason.message : String(reason));
+    });
+  }
+</script>
 <script type="module" src="src/main.js"></script>
 <script>
   {
     const watchdog = window.setTimeout(() => {
       if (!window.__escuadronReady) {
+        const errors = window.__escuadronErrors || [];
+        const loadingText = document.getElementById('loading-text');
+        const stage = loadingText ? loadingText.textContent : '';
+        document.getElementById('fatal-text').textContent = errors.length > 0 ? `No se pudo cargar el juego: ${errors[0]}` : `El juego tardó demasiado en cargar (se quedó en: ${stage}). Recarga la página.`;
         document.getElementById('fatal').classList.add('is-active');
       }
     }, 45000);
