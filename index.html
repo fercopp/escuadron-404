@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Escuadrón 404: En mi local sí jalaba</title>
+<meta name="claude:search" content="Videojuego 3D de acción tipo beat 'em up para navegador y celular, con estética de cómic. El jugador elige a un integrante del escuadrón, pelea contra oleadas de enemigos y jefes con varias fases en cinco niveles, con joystick táctil y botones de ataque en pantalla. Parecido a un brawler arcade en tercera persona con humor absurdo.">
+<meta name="theme-color" content="#140b24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow+Condensed:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/meshopt_decoder.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/SkeletonUtils.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="src/main.js">
+<link rel="modulepreload" href="src/core/GameEngine.js">
+<link rel="modulepreload" href="src/core/SceneManager.js">
+<link rel="modulepreload" href="src/core/AssetLoader.js">
+<link rel="modulepreload" href="src/core/InputManager.js">
+<link rel="modulepreload" href="src/core/Storage.js">
+<link rel="modulepreload" href="src/core/Leaderboard.js">
+<link rel="modulepreload" href="src/audio/AudioManager.js">
+<link rel="modulepreload" href="src/data/characters.js">
+<link rel="modulepreload" href="src/data/enemies.js">
+<link rel="modulepreload" href="src/data/levels.js">
+<link rel="modulepreload" href="src/data/story.js">
+<link rel="modulepreload" href="src/fx/EffectsManager.js">
+<link rel="modulepreload" href="src/fx/SwingTrail.js">
+<link rel="modulepreload" href="src/game/CameraController.js">
+<link rel="modulepreload" href="src/game/CharacterManager.js">
+<link rel="modulepreload" href="src/game/CombatSystem.js">
+<link rel="modulepreload" href="src/game/EnemyAI.js">
+<link rel="modulepreload" href="src/game/EnemyModels.js">
+<link rel="modulepreload" href="src/game/Fighter.js">
+<link rel="modulepreload" href="src/game/GlbCharacters.js">
+<link rel="modulepreload" href="src/game/LevelManager.js">
+<link rel="modulepreload" href="src/game/ModelKit.js">
+<link rel="modulepreload" href="src/game/PlayerController.js">
+<link rel="modulepreload" href="src/ui/MobileControls.js">
+<link rel="modulepreload" href="src/ui/UIManager.js">
+<link rel="modulepreload" href="src/world/Scenery.js">
+</head>
+<body>
+<div id="app" class="app">
+  <div id="canvas-host" class="canvas-host"></div>
+  <div id="fx-overlay" class="fx-overlay"></div>
+  <div id="speed-lines" class="speed-lines"></div>
+  <div id="screen-flash" class="screen-flash"></div>
+  <div id="popup-layer" class="popup-layer"></div>
+  <div id="arrow-layer" class="arrow-layer"></div>
+
+  <section id="screen-loading" class="screen screen-loading is-active">
+    <div class="logo">
+      <div class="logo-title">ESCUADRÓN <span>404</span></div>
+      <div class="logo-subtitle">EN MI LOCAL SÍ JALABA</div>
+    </div>
+    <div class="loading-bar"><div id="loading-fill" class="loading-fill"></div></div>
+    <p id="loading-text" class="loading-text">Cargando motor 3D...</p>
+  </section>
+
+  <section id="screen-menu" class="screen screen-menu">
+    <div class="menu-faces" id="menu-faces"></div>
+    <div class="menu-panel">
+      <div class="logo logo-menu">
+        <div class="logo-title">ESCUADRÓN <span>404</span></div>
+        <div class="logo-subtitle">EN MI LOCAL SÍ JALABA</div>
+      </div>
+      <nav class="menu-nav">
+        <button class="comic-button comic-button-primary" data-action="play">JUGAR</button>
+        <button class="comic-button" data-action="characters">PERSONAJES</button>
+        <button class="comic-button" data-action="levels">NIVELES</button>
+        <button class="comic-button" data-action="ranking">RANKING</button>
+        <button class="comic-button" data-action="settings">CONFIGURACIÓN</button>
+        <button class="comic-button" data-action="credits">CRÉDITOS</button>
+      </nav>
+      <button class="menu-player" id="menu-player" data-action="change-name" type="button"></button>
+      <p class="menu-tip" id="menu-tip">Consejo: gira tu teléfono en horizontal para jugar.</p>
+    </div>
+  </section>
+
+  <section id="screen-levels" class="screen screen-levels">
+    <header class="screen-header">
+      <button class="back-button" data-action="back">ATRÁS</button>
+      <h2 class="screen-title">ELIGE TU MISIÓN</h2>
+    </header>
+    <div id="level-list" class="level-list"></div>
+  </section>
+
+  <section id="screen-select" class="screen screen-select">
+    <header class="screen-header">
+      <button class="back-button" data-action="back">ATRÁS</button>
+      <h2 class="screen-title" id="select-title">ELIGE A TU HÉROE</h2>
+    </header>
+    <div class="select-layout">
+      <div id="character-grid" class="character-grid"></div>
+      <div class="select-stage"></div>
+      <div id="character-detail" class="character-detail"></div>
+    </div>
+    <div class="select-footer">
+      <button id="select-confirm" class="comic-button comic-button-primary" data-action="confirm-character">¡A PELEAR!</button>
+    </div>
+  </section>
+
+  <section id="screen-settings" class="screen screen-settings">
+    <header class="screen-header">
+      <button class="back-button" data-action="back">ATRÁS</button>
+      <h2 class="screen-title">CONFIGURACIÓN</h2>
+    </header>
+    <form id="settings-form" class="settings-form">
+      <fieldset class="setting-row">
+        <legend>Calidad gráfica</legend>
+        <div class="segmented" id="quality-options">
+          <button type="button" data-quality="auto">AUTO</button>
+          <button type="button" data-quality="low">BAJO</button>
+          <button type="button" data-quality="medium">MEDIO</button>
+          <button type="button" data-quality="high">ALTO</button>
+        </div>
+      </fieldset>
+      <label class="setting-row">
+        <span>Música</span>
+        <input type="range" min="0" max="100" step="5" id="setting-music">
+      </label>
+      <label class="setting-row">
+        <span>Efectos</span>
+        <input type="range" min="0" max="100" step="5" id="setting-sfx">
+      </label>
+      <label class="setting-row setting-toggle">
+        <span>Voces en español</span>
+        <input type="checkbox" id="setting-voices">
+      </label>
+      <label class="setting-row setting-toggle">
+        <span>Vibración</span>
+        <input type="checkbox" id="setting-vibration">
+      </label>
+      <label class="setting-row setting-toggle">
+        <span>Sacudida de cámara</span>
+        <input type="checkbox" id="setting-shake">
+      </label>
+      <label class="setting-row setting-toggle">
+        <span>Ayuda de puntería</span>
+        <input type="checkbox" id="setting-aim">
+      </label>
+      <label class="setting-row setting-toggle">
+        <span>Mostrar FPS</span>
+        <input type="checkbox" id="setting-fps">
+      </label>
+      <div class="setting-row setting-actions">
+        <button type="button" class="comic-button comic-button-small" id="unlock-all">MODO FIESTA: DESBLOQUEAR TODO</button>
+        <button type="button" class="comic-button comic-button-small comic-button-danger" id="reset-progress">BORRAR PROGRESO</button>
+      </div>
+      <p class="setting-note" id="settings-note"></p>
+    </form>
+  </section>
+
+  <section id="screen-ranking" class="screen screen-ranking">
+    <header class="screen-header">
+      <button class="back-button" data-action="back">ATRÁS</button>
+      <h2 class="screen-title">RANKING</h2>
+    </header>
+    <div class="ranking-tabs" id="ranking-tabs"></div>
+    <div class="ranking-body">
+      <ol class="ranking-list" id="ranking-list"></ol>
+      <p class="ranking-status" id="ranking-status"></p>
+    </div>
+  </section>
+
+  <section id="screen-name" class="screen screen-overlay">
+    <form class="overlay-panel name-panel" id="name-form" autocomplete="off">
+      <h2 class="overlay-title">¿CÓMO TE LLAMAS?</h2>
+      <p class="name-hint">Tu nombre aparece en el ranking.</p>
+      <input class="name-input" id="name-input" name="player-name" type="text" minlength="2" maxlength="16" placeholder="Tu nombre" enterkeyhint="done" required>
+      <p class="name-error" id="name-error"></p>
+      <button class="comic-button comic-button-primary" type="submit">¡LISTO!</button>
+    </form>
+  </section>
+
+  <section id="screen-credits" class="screen screen-credits">
+    <header class="screen-header">
+      <button class="back-button" data-action="back">ATRÁS</button>
+      <h2 class="screen-title">CRÉDITOS</h2>
+    </header>
+    <div class="credits-body">
+      <div class="credits-panel">
+        <h3>ESCUADRÓN 404: EN MI LOCAL SÍ JALABA</h3>
+        <p>Un juego hecho para el Escuadrón 404 de CT Internacional, Hermosillo, Sonora, con sus bugs y sus deploys en viernes.</p>
+        <h4>Dirección creativa, diseño, arte técnico y programación</h4>
+        <p>El Escuadrón 404 con Claude.</p>
+        <h4>Protagonistas</h4>
+        <p id="credits-cast"></p>
+        <h4>Motor</h4>
+        <p>Three.js (licencia MIT) sobre WebGL.</p>
+        <h4>Música y efectos</h4>
+        <p>Compuestos y sintetizados en tiempo real con Web Audio. Voces con la síntesis de voz del dispositivo.</p>
+        <h4>Tipografías</h4>
+        <p>Bangers y Barlow Condensed (Google Fonts).</p>
+        <p class="credits-thanks">Ningún servidor fue dañado durante la producción. Bueno, uno.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="hud" class="hud">
+    <div class="hud-player">
+      <img id="hud-portrait" class="hud-portrait" alt="">
+      <div class="hud-bars">
+        <div id="hud-name" class="hud-name"></div>
+        <div class="bar bar-health"><div id="hud-health" class="bar-fill"></div><span id="hud-health-text" class="bar-text"></span></div>
+        <div class="bar bar-energy"><div id="hud-energy" class="bar-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-mission">
+      <div id="hud-objective" class="hud-objective"></div>
+      <div id="hud-enemies" class="hud-enemies"></div>
+    </div>
+    <div class="hud-corner">
+      <div id="hud-tokens" class="hud-tokens"></div>
+      <button id="pause-button" class="pause-button" aria-label="Pausa">II</button>
+      <div id="hud-fps" class="hud-fps"></div>
+    </div>
+    <div id="hud-boss" class="hud-boss">
+      <div class="hud-boss-head"><span id="hud-boss-name"></span><span id="hud-boss-phase"></span></div>
+      <div class="bar bar-boss"><div id="hud-boss-fill" class="bar-fill"></div></div>
+    </div>
+    <div id="hud-combo" class="hud-combo"><span id="hud-combo-count" class="hud-combo-count"></span><span id="hud-combo-label" class="hud-combo-label"></span></div>
+    <div id="hud-hint" class="hud-hint"></div>
+    <div id="hud-keys" class="hud-keys">WASD mover · J ligero · K fuerte · Espacio salto · Shift esquiva · L bloquear · U/I habilidades · O especial · Arrastra para girar cámara</div>
+  </section>
+
+  <section id="touch-controls" class="touch-controls">
+    <div id="joystick-zone" class="joystick-zone">
+      <div id="joystick-base" class="joystick-base"><div id="joystick-knob" class="joystick-knob"></div></div>
+    </div>
+    <div class="action-cluster">
+      <button class="touch-button button-light" data-action="light"><span class="touch-label">PUM</span></button>
+      <button class="touch-button button-heavy" data-action="heavy"><span class="touch-label">PAF</span></button>
+      <button class="touch-button button-jump" data-action="jump"><span class="touch-label">SALTO</span></button>
+      <button class="touch-button button-dodge" data-action="dodge"><span class="touch-label">ESQUIVA</span></button>
+      <button class="touch-button button-block" data-action="block"><span class="touch-label">BLOQ</span></button>
+      <button class="touch-button button-skill button-skill1" data-action="skill1"><span class="touch-cooldown"></span><span class="touch-label" id="skill1-label">HAB 1</span></button>
+      <button class="touch-button button-skill button-skill2" data-action="skill2"><span class="touch-cooldown"></span><span class="touch-label" id="skill2-label">HAB 2</span></button>
+      <button class="touch-button button-ultimate" data-action="ultimate"><span class="touch-cooldown"></span><span class="touch-label">ESPECIAL</span></button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen screen-overlay">
+    <div class="overlay-panel">
+      <h2 class="overlay-title">PAUSA</h2>
+      <button class="comic-button comic-button-primary" data-action="resume">CONTINUAR</button>
+      <button class="comic-button" data-action="restart">REINICIAR NIVEL</button>
+      <button class="comic-button" data-action="pause-settings">CONFIGURACIÓN</button>
+      <button class="comic-button" data-action="quit">SALIR AL MENÚ</button>
+    </div>
+  </section>
+
+  <section id="screen-dialogue" class="screen screen-dialogue">
+    <div id="dialogue-title" class="dialogue-title"></div>
+    <div class="dialogue-panel" id="dialogue-panel">
+      <img id="dialogue-portrait" class="dialogue-portrait" alt="">
+      <div class="dialogue-bubble">
+        <div id="dialogue-speaker" class="dialogue-speaker"></div>
+        <p id="dialogue-text" class="dialogue-text"></p>
+        <div class="dialogue-next">TOCA PARA CONTINUAR</div>
+      </div>
+    </div>
+    <button id="dialogue-skip" class="comic-button comic-button-small dialogue-skip">SALTAR</button>
+  </section>
+
+  <section id="screen-results" class="screen screen-overlay">
+    <div class="overlay-panel results-panel">
+      <h2 class="overlay-title">¡MISIÓN CUMPLIDA!</h2>
+      <div id="results-stars" class="results-stars"></div>
+      <div class="results-score" id="results-score"></div>
+      <dl id="results-stats" class="results-stats"></dl>
+      <p id="results-ranking" class="results-ranking"></p>
+      <p id="results-unlock" class="results-unlock"></p>
+      <button class="comic-button comic-button-primary" data-action="next-level" id="results-next">SIGUIENTE NIVEL</button>
+      <button class="comic-button" data-action="quit">MENÚ</button>
+    </div>
+  </section>
+
+  <section id="screen-gameover" class="screen screen-overlay">
+    <div class="overlay-panel gameover-panel">
+      <h2 class="overlay-title overlay-title-danger">¡NOOO!</h2>
+      <p id="gameover-text" class="gameover-text">El escuadrón cayó. Pero nadie hizo rollback.</p>
+      <button class="comic-button comic-button-primary" data-action="restart">REINTENTAR</button>
+      <button class="comic-button" data-action="quit">MENÚ</button>
+    </div>
+  </section>
+
+  <div id="banner" class="banner"><span id="banner-text"></span><small id="banner-sub"></small></div>
+  <div id="rotate-hint" class="rotate-hint"><div class="rotate-phone"></div><p>Gira tu teléfono en horizontal</p></div>
+  <div id="fatal" class="fatal">
+    <h2>¡ERROR 404!</h2>
+    <p id="fatal-text">No se pudo cargar el motor 3D. Revisa tu conexión a internet y vuelve a abrir el juego.</p>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+<script>
+  {
+    const watchdog = window.setTimeout(() => {
+      if (!window.__escuadronReady) {
+        document.getElementById('fatal').classList.add('is-active');
+      }
+    }, 45000);
+    window.__escuadronWatchdog = watchdog;
+  }
+</script>
+</body>
+</html>
